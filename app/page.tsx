@@ -1,20 +1,32 @@
-const steps=[["👆","Tap what you pay for","Pick from popular services. No typing, no logins."],["📊","See where the money goes","Monthly and yearly totals, plus what you rarely use."],["✂️","Cancel it","Direct links and exact steps for each service."]];
+import Link from "next/link";
+import {ShieldCheck,Lock,Trash2,MousePointerClick,BarChart3,Scissors,ArrowRight} from "lucide-react";
+import {ServiceBadge,card,btn} from "@/lib/ui";
+const steps=[[MousePointerClick,"Tap what you pay for","Pick from popular services. No typing, no logins."],[BarChart3,"See where the money goes","Monthly and yearly totals, plus what you rarely use."],[Scissors,"Cancel what you do not use","Direct links and exact steps for each service."]] as const;
+const trust=[[ShieldCheck,"No bank access"],[Lock,"Data stays on your device"],[Trash2,"Delete everything in 1 click"]] as const;
 export default function Home(){return(
-<main className="mx-auto max-w-4xl px-5 py-14">
- <section className="text-center">
-  <p className="inline-block rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-sm text-lime">For US and Europe · No bank login</p>
-  <h1 className="mx-auto mt-6 max-w-3xl text-5xl font-extrabold leading-[1.05] tracking-tight md:text-7xl">Find your forgotten subscriptions in 60 seconds</h1>
-  <p className="mx-auto mt-5 max-w-xl text-lg text-zinc-400">No bank login. No typing. Just tap what you pay for and see what it really costs you.</p>
-  <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-   <a href="/scan" className="rounded-2xl bg-lime px-8 py-4 text-lg font-bold text-black transition active:scale-95 hover:brightness-90">Find My Subs - Free</a>
-   <a href="/app" className="rounded-2xl border border-zinc-800 bg-zinc-900 px-8 py-4 text-lg font-semibold transition hover:bg-zinc-800">View demo dashboard</a></div>
+<main className="mx-auto max-w-3xl px-4 pb-6 pt-12 sm:pt-20">
+ <section>
+  <p className="inline-block rounded-full border border-zinc-800 px-3 py-1 text-sm text-zinc-400">For US and Europe · USD, EUR, GBP</p>
+  <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">Find your forgotten subscriptions in 60 seconds</h1>
+  <p className="mt-4 max-w-xl text-lg text-zinc-400">No bank login. No typing. Tap what you pay for and see what it really costs you each month and year.</p>
+  <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+   <Link href="/scan" className={`${btn} bg-lime text-black hover:brightness-95`}>Find My Subs - Free <ArrowRight className="h-4 w-4"/></Link>
+   <Link href="/app" className={`${btn} border border-zinc-800 hover:bg-zinc-900`}>View demo dashboard</Link></div>
+  <ul className="mt-8 grid gap-3 sm:grid-cols-3">{trust.map(([I,t])=><li key={t} className="flex items-center gap-2 text-sm text-zinc-400"><I className="h-4 w-4 text-lime" aria-hidden="true"/>{t}</li>)}</ul>
  </section>
- <section className="mt-16 grid gap-4 md:grid-cols-3">{steps.map(([i,t,d])=>
-  <div key={t} className="rounded-2xl border border-zinc-900 bg-zinc-950 p-6 transition hover:border-lime/40"><div className="text-3xl">{i}</div><h3 className="mt-3 text-lg font-bold">{t}</h3><p className="mt-1 text-zinc-400">{d}</p></div>)}</section>
+ <section className={`${card} mt-12 p-5`}>
+  <p className="text-xs uppercase tracking-wider text-zinc-500">Example preview</p>
+  <p className="mt-2 text-sm text-zinc-400">You pay</p><p className="text-4xl font-semibold tabular-nums">$47.47<span className="text-base font-normal text-zinc-500">/month</span></p>
+  <div className="mt-4 divide-y divide-zinc-800">{[["Netflix","Streaming","$15.49"],["Spotify","Music","$11.99"],["ChatGPT Plus","AI","$20.00"]].map(([n,c,p])=>
+   <div key={n} className="flex items-center gap-3 py-3"><ServiceBadge name={n} category={c}/><span className="flex-1 font-medium">{n}</span><span className="tabular-nums text-zinc-300">{p}</span></div>)}</div>
+ </section>
+ <section className="mt-12 grid gap-3 md:grid-cols-3">{steps.map(([I,t,d],i)=>
+  <div key={t} className={`${card} p-5`}><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-lime/10 text-lime"><I className="h-5 w-5" aria-hidden="true"/></div>
+   <p className="mt-4 text-xs text-zinc-500">Step {i+1}</p><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-zinc-400">{d}</p></div>)}</section>
  <section className="mt-12 grid grid-cols-2 gap-3">
-  <div className="rounded-2xl border border-zinc-800 p-5"><p className="font-bold">Free</p><p className="text-3xl font-bold">$0</p><p className="mt-2 text-sm text-zinc-400">Up to 5 subscriptions</p></div>
-  <div className="rounded-2xl border border-lime p-5"><p className="font-bold">Pro <span className="text-xs font-normal text-zinc-400">(coming soon)</span></p><p className="text-3xl font-bold text-lime">$1/mo</p><p className="mt-2 text-sm text-zinc-400">Unlimited subscriptions</p></div></section>
- <section className="mt-12 rounded-2xl bg-zinc-900 p-6"><h2 className="text-xl font-bold">About SubSnap</h2>
+  <div className={`${card} p-5`}><p className="text-sm text-zinc-400">Free</p><p className="text-3xl font-semibold tabular-nums">$0</p><p className="mt-2 text-sm text-zinc-400">Up to 5 subscriptions</p></div>
+  <div className="rounded-2xl border border-lime/50 bg-lime/5 p-5"><p className="text-sm text-lime">Pro <span className="text-zinc-400">(coming soon)</span></p><p className="text-3xl font-semibold tabular-nums">$1<span className="text-base font-normal text-zinc-400">/mo</span></p><p className="mt-2 text-sm text-zinc-400">Unlimited subscriptions</p></div></section>
+ <section className={`${card} mt-12 p-6`}><h2 className="text-lg font-semibold">About SubSnap</h2>
   <p className="mt-2 text-zinc-400">Made by an indie maker. No bank access. No selling data. Your subscriptions stay on your device.</p>
-  <a href="/privacy" className="mt-3 inline-block text-lime">Read the privacy policy</a></section>
+  <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-lime">Read the privacy policy <ArrowRight className="h-4 w-4"/></Link></section>
 </main>)}
