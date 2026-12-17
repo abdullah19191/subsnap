@@ -16,17 +16,17 @@ export default function Scan(){
  const cats=Object.entries(chosen.reduce((m:Record<string,number>,s)=>(m[s.c]=(m[s.c]||0)+s.p,m),{}));const max=Math.max(1,...cats.map(c=>c[1]));
  const idx=step===1?0:step===3?1:2;
  return(<><Nav cur={cur} chCur={chCur}/>{pw&&<Paywall onClose={()=>setPw(false)}/>}
- <main className="mx-auto max-w-3xl px-4 pb-32 pt-6">
+ <main className="mx-auto max-w-5xl px-4 pb-32 pt-6">
   <ol className="mb-6 flex gap-2" aria-label="Progress">{["Select","Review","Result"].map((l,i)=>
    <li key={l} className="flex-1"><div className={`h-1 rounded-full ${i<=idx?"bg-lime":"bg-zinc-800"}`}/><p className={`mt-1.5 text-xs ${i===idx?"text-white":"text-zinc-500"}`}>{l}</p></li>)}</ol>
   {step===1&&<>
    <h1 className="text-2xl font-semibold tracking-tight">Tap what you pay for</h1><p className="mt-1 text-zinc-400">Prices are typical defaults shown in your currency.</p>
-   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{SERVICES.map(s=>{const on=sel.includes(s.n);return(
+   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{SERVICES.map(s=>{const on=sel.includes(s.n);return(
     <button key={s.n} onClick={()=>tog(s.n,sel,setSel)} aria-pressed={on} className={`relative rounded-2xl border p-4 text-left transition active:scale-[.98] ${on?"border-lime/60 bg-lime/5":"border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"}`}>
      {on&&<span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-lime text-black"><Check className="h-3 w-3" strokeWidth={3}/></span>}
      <ServiceBadge name={s.n} category={s.c}/><p className="mt-3 text-sm font-semibold">{s.n}</p><p className="text-xs text-zinc-500">{s.c}</p><p className="mt-1 text-sm tabular-nums text-zinc-300">{fmt(s.p)}<span className="text-zinc-500">/mo</span></p></button>)})}</div>
    <div className="fixed inset-x-0 bottom-0 border-t border-zinc-900 bg-[#0a0a0c]/95 p-4 backdrop-blur" style={{paddingBottom:"max(1rem,env(safe-area-inset-bottom))"}}>
-    <div className="mx-auto flex max-w-3xl items-center justify-between gap-4"><div><p className="text-xs text-zinc-500">{sel.length} selected</p><p className="text-xl font-semibold tabular-nums">{fmt(total)}<span className="text-sm font-normal text-zinc-500">/month</span></p></div>
+    <div className="mx-auto flex max-w-5xl items-center justify-between gap-4"><div><p className="text-xs text-zinc-500">{sel.length} selected</p><p className="text-xl font-semibold tabular-nums">{fmt(total)}<span className="text-sm font-normal text-zinc-500">/month</span></p></div>
      <button disabled={!sel.length} onClick={()=>setStep(3)} className={`${btn} bg-lime text-black disabled:opacity-40`}>Continue <ArrowRight className="h-4 w-4"/></button></div></div></>}
   {step===3&&<>
    <h1 className="text-2xl font-semibold tracking-tight">Which do you rarely use?</h1><p className="mt-1 text-zinc-400">Tap to mark. We total what you could save.</p>

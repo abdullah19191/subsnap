@@ -4,7 +4,7 @@ import {card,btn} from "@/lib/ui";
 const W="mailto:hello@subsnap.app?subject=SubSnap%20Pro%20waitlist";
 export const metadata={title:"Pricing - SubSnap"};
 const Row=({t,soon}:{t:string;soon?:boolean})=><li className={`flex items-center gap-2 ${soon?"text-zinc-500":"text-zinc-200"}`}>{soon?<Clock className="h-4 w-4" aria-hidden="true"/>:<Check className="h-4 w-4 text-lime" aria-hidden="true"/>}{t}</li>;
-export default function P(){return(<main className="mx-auto max-w-3xl px-4 pt-10"><h1 className="text-3xl font-semibold tracking-tight">Simple pricing</h1>
+export default function P(){return(<main className="mx-auto max-w-4xl px-4 pt-10"><h1 className="text-3xl font-semibold tracking-tight">Simple pricing</h1>
  <p className="mt-2 text-zinc-400">Less than a coffee. Cancel anytime.</p>
  <div className="mt-6 grid gap-4 md:grid-cols-2">
   <div className={`${card} p-6`}><p className="text-zinc-400">Free</p><p className="text-4xl font-semibold tabular-nums">$0</p>

@@ -28,7 +28,7 @@ export function Paywall({onClose}:{onClose:()=>void}){return(
   </div></div>)}
 export function Nav({cur,chCur}:{cur:string;chCur:(c:string)=>void}){return(
  <header className="sticky top-0 z-40 border-b border-zinc-900 bg-[#0a0a0c]/90 backdrop-blur">
-  <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
+  <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-y-2 px-4 py-3">
    <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight"><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-lime text-black"><Zap className="h-4 w-4" aria-hidden="true"/></span>SubSnap</Link>
    <nav className="order-last flex w-full gap-5 text-sm text-zinc-400 sm:order-none sm:w-auto"><Link href="/scan" className="hover:text-white">Scan</Link><Link href="/app" className="hover:text-white">Dashboard</Link><Link href="/cancel-guide" className="hover:text-white">Cancel guide</Link><Link href="/pricing" className="hover:text-white">Pricing</Link></nav>
    <div className="flex rounded-lg border border-zinc-800 p-0.5" role="group" aria-label="Currency">{["USD","EUR","GBP"].map(c=>
