@@ -20,7 +20,7 @@ export default function Home(){return(
    <p className="mt-4 text-xs text-zinc-500">Step {i+1}</p><h3 className="font-semibold">{t}</h3><p className="mt-1 text-sm text-zinc-400">{d}</p></div>)}</section>
  <section className="mt-12 grid grid-cols-2 gap-3">
   <div className={`${card} p-5`}><p className="text-sm text-zinc-400">Free</p><p className="text-3xl font-semibold tabular-nums">$0</p><p className="mt-2 text-sm text-zinc-400">Up to 5 subscriptions</p></div>
-  <div className="rounded-2xl border border-lime/50 bg-lime/5 p-5"><p className="text-sm text-lime">Pro <span className="text-zinc-400">(coming soon)</span></p><p className="text-3xl font-semibold tabular-nums">$1<span className="text-base font-normal text-zinc-400">/mo</span></p><p className="mt-2 text-sm text-zinc-400">Unlimited subscriptions</p></div></section>
+  <div className="rounded-2xl border border-lime/50 bg-lime/5 p-5"><p className="text-sm text-lime">Pro <span className="text-zinc-400">(coming soon)</span></p><p className="text-3xl font-semibold tabular-nums">$29<span className="text-base font-normal text-zinc-400">/year</span></p><p className="mt-2 text-sm text-zinc-400">Unlimited subscriptions</p></div></section>
  <section className={`${card} mt-12 p-6`}><h2 className="text-lg font-semibold">About SubSnap</h2>
   <p className="mt-2 text-zinc-400">Made by an indie maker. No bank access. No selling data. Your subscriptions stay on your device.</p>
   <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-lime">Read the privacy policy <ArrowRight className="h-4 w-4"/></Link></section>

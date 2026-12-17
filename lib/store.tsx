@@ -7,14 +7,14 @@ import {Cycle,todayISO,addDays,parseISO} from "./dates";
 import {FREE_ENTITLEMENTS} from "./entitlements";
 import {WAITLIST_MAILTO} from "./config";
 import {btn} from "./ui";
-export type Sub={id:string;n:string;e:string;c:string;p:number;nextRenewalDate:string;billingCycle:Cycle;unused?:boolean};
+export type Sub={id:string;n:string;e:string;c:string;p:number;nextRenewalDate:string;billingCycle:Cycle;unused?:boolean;isFreeTrial?:boolean;trialEndDate?:string;notes?:string;tag?:"Personal"|"Work"};
 /** Accepts current data, legacy data (static day count `d`) or junk. Never throws, never drops valid subscriptions. */
 export function migrate(raw:unknown):Sub[]{
  if(!Array.isArray(raw))return[];const t=todayISO();const out:Sub[]=[];
  raw.forEach((r:any,i:number)=>{try{
   if(!r||typeof r.n!=="string"||!Number.isFinite(+r.p))return;
   const date=typeof r.nextRenewalDate==="string"&&parseISO(r.nextRenewalDate)?r.nextRenewalDate:addDays(t,Number.isFinite(+r.d)?Math.max(0,Math.round(+r.d)):30);
-  out.push({id:String(r.id||Date.now()+"-"+i),n:r.n.slice(0,80),e:typeof r.e==="string"?r.e:"",c:typeof r.c==="string"?r.c:"Other",p:+r.p,nextRenewalDate:date,billingCycle:r.billingCycle==="yearly"?"yearly":"monthly",unused:!!r.unused})}catch{}});
+  out.push({id:String(r.id||Date.now()+"-"+i),n:r.n.slice(0,80),e:typeof r.e==="string"?r.e:"",c:typeof r.c==="string"?r.c:"Other",p:+r.p,nextRenewalDate:date,billingCycle:r.billingCycle==="yearly"?"yearly":"monthly",unused:!!r.unused,isFreeTrial:!!r.isFreeTrial&&!!parseISO(r.trialEndDate),trialEndDate:parseISO(r.trialEndDate)?r.trialEndDate:undefined,notes:typeof r.notes==="string"?r.notes.slice(0,200):undefined,tag:r.tag==="Work"?"Work":"Personal"})}catch{}});
  return out}
 const demo=():Sub[]=>{const t=todayISO();return[{id:"1",n:"Netflix",e:"",c:"Streaming",p:15.49,nextRenewalDate:addDays(t,3),billingCycle:"monthly"},{id:"2",n:"Spotify",e:"",c:"Music",p:11.99,nextRenewalDate:addDays(t,12),billingCycle:"monthly"},{id:"3",n:"ChatGPT Plus",e:"",c:"AI",p:20,nextRenewalDate:addDays(t,20),billingCycle:"monthly"}]};
 export function useStore(){
@@ -42,8 +42,8 @@ export function Paywall({onClose}:{onClose:()=>void}){return(
    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-lime/10 text-lime"><Lock className="h-6 w-6"/></div>
    <h2 className="mt-4 text-2xl font-semibold tracking-tight">Free plan limit reached</h2>
    <p className="mt-2 text-zinc-400">Free tracks 5 subscriptions. Pro (unlimited) is coming soon.</p>
-   <p className="my-5 text-4xl font-semibold tabular-nums text-lime">$1<span className="text-base font-normal text-zinc-400">/month</span></p>
-   <p className="text-sm text-zinc-500">Only $1/month. Less than a coffee.</p>
+   <p className="my-5 text-4xl font-semibold tabular-nums text-lime">$29<span className="text-base font-normal text-zinc-400">/year</span></p>
+   <p className="text-sm text-zinc-500">About $2.42/month, billed yearly.</p>
    <a href={WAITLIST_MAILTO} className={`${btn} mt-5 w-full bg-lime text-black hover:brightness-95`}>Join the Pro waitlist</a>
    <button onClick={onClose} className="mt-3 text-sm text-zinc-500 hover:text-zinc-300">Not now</button>
   </div></div>)}

@@ -13,7 +13,7 @@ export default function Scan(){
  const chosen=SERVICES.filter(s=>sel.includes(s.n));const total=chosen.reduce((a,s)=>a+s.p,0);
  const tog=(n:string,arr:string[],set:(x:string[])=>void)=>set(arr.includes(n)?arr.filter(x=>x!==n):[...arr,n]);
  const finish=()=>{if(!pro&&chosen.length>5){setPw(true);return}
-  save(chosen.map((s,i):Sub=>({id:s.n+i,n:s.n,e:s.e,c:s.c,p:s.p,nextRenewalDate:addDays(todayISO(),(i*5+3)%28+1),billingCycle:"monthly"})));track("scan_completed",{count:chosen.length});setStep(2)};
+  save(chosen.map((s,i):Sub=>({id:s.n+i,n:s.n,e:s.e,c:s.c,p:s.p,nextRenewalDate:addDays(todayISO(),(i*5+3)%28+1),billingCycle:"monthly",unused:unused.includes(s.n),tag:"Personal"})));track("scan_completed",{count:chosen.length});setStep(2)};
  const waste=chosen.filter(s=>unused.includes(s.n)).reduce((a,s)=>a+s.p,0);
  const cats=Object.entries(chosen.reduce((m:Record<string,number>,s)=>(m[s.c]=(m[s.c]||0)+s.p,m),{}));const max=Math.max(1,...cats.map(c=>c[1]));
  const idx=step===1?0:step===3?1:2;
