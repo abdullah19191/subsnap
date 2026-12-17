@@ -4,14 +4,16 @@ import Link from "next/link";
 import {Check,ArrowRight,ArrowLeft,TrendingDown} from "lucide-react";
 import {SERVICES} from "@/lib/data";
 import {useStore,Nav,Paywall,Sub} from "@/lib/store";
-import {ServiceBadge,CatIcon,card,btn} from "@/lib/ui";
+import {ServiceBadge,CatIcon,Disclaimer,card,btn} from "@/lib/ui";
+import {addDays,todayISO} from "@/lib/dates";
+import {track} from "@/lib/analytics";
 export default function Scan(){
  const {save,cur,chCur,fmt,pro}=useStore();
  const [sel,setSel]=useState<string[]>([]);const [step,setStep]=useState(1);const [pw,setPw]=useState(false);const [unused,setUnused]=useState<string[]>([]);
  const chosen=SERVICES.filter(s=>sel.includes(s.n));const total=chosen.reduce((a,s)=>a+s.p,0);
  const tog=(n:string,arr:string[],set:(x:string[])=>void)=>set(arr.includes(n)?arr.filter(x=>x!==n):[...arr,n]);
  const finish=()=>{if(!pro&&chosen.length>5){setPw(true);return}
-  save(chosen.map((s,i):Sub=>({id:s.n+i,n:s.n,e:s.e,c:s.c,p:s.p,d:(i*5+3)%28+1})));setStep(2)};
+  save(chosen.map((s,i):Sub=>({id:s.n+i,n:s.n,e:s.e,c:s.c,p:s.p,nextRenewalDate:addDays(todayISO(),(i*5+3)%28+1),billingCycle:"monthly"})));track("scan_completed",{count:chosen.length});setStep(2)};
  const waste=chosen.filter(s=>unused.includes(s.n)).reduce((a,s)=>a+s.p,0);
  const cats=Object.entries(chosen.reduce((m:Record<string,number>,s)=>(m[s.c]=(m[s.c]||0)+s.p,m),{}));const max=Math.max(1,...cats.map(c=>c[1]));
  const idx=step===1?0:step===3?1:2;
@@ -20,9 +22,9 @@ export default function Scan(){
   <ol className="mb-6 flex gap-2" aria-label="Progress">{["Select","Review","Result"].map((l,i)=>
    <li key={l} className="flex-1"><div className={`h-1 rounded-full ${i<=idx?"bg-lime":"bg-zinc-800"}`}/><p className={`mt-1.5 text-xs ${i===idx?"text-white":"text-zinc-500"}`}>{l}</p></li>)}</ol>
   {step===1&&<>
-   <h1 className="text-2xl font-semibold tracking-tight">Tap what you pay for</h1><p className="mt-1 text-zinc-400">Prices are typical defaults shown in your currency.</p>
+   <h1 className="text-2xl font-semibold tracking-tight">Tap what you pay for</h1><p className="mt-1 text-zinc-400">Typical US prices. EUR and GBP are approximate conversions. You can edit dates later.</p>
    <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{SERVICES.map(s=>{const on=sel.includes(s.n);return(
-    <button key={s.n} onClick={()=>tog(s.n,sel,setSel)} aria-pressed={on} className={`relative rounded-2xl border p-4 text-left transition active:scale-[.98] ${on?"border-lime/60 bg-lime/5":"border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"}`}>
+    <button key={s.n} onClick={()=>{if(!sel.length)track("scan_started");tog(s.n,sel,setSel)}} aria-pressed={on} className={`relative rounded-2xl border p-4 text-left transition active:scale-[.98] ${on?"border-lime/60 bg-lime/5":"border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"}`}>
      {on&&<span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-lime text-black"><Check className="h-3 w-3" strokeWidth={3}/></span>}
      <ServiceBadge name={s.n} category={s.c}/><p className="mt-3 text-sm font-semibold">{s.n}</p><p className="text-xs text-zinc-500">{s.c}</p><p className="mt-1 text-sm tabular-nums text-zinc-300">{fmt(s.p)}<span className="text-zinc-500">/mo</span></p></button>)})}</div>
    <div className="fixed inset-x-0 bottom-0 border-t border-zinc-900 bg-[#0a0a0c]/95 p-4 backdrop-blur" style={{paddingBottom:"max(1rem,env(safe-area-inset-bottom))"}}>
@@ -44,4 +46,4 @@ export default function Scan(){
     <div key={c}><div className="flex items-center justify-between text-sm"><span className="flex items-center gap-2 text-zinc-300"><CatIcon c={c}/>{c}</span><span className="tabular-nums">{fmt(v)}</span></div>
      <div className="mt-2 h-2 rounded-full bg-zinc-800"><div className="h-2 rounded-full bg-lime" style={{width:v/max*100+"%"}}/></div></div>)}</div>
    <div className="mt-5 grid gap-3 sm:grid-cols-2"><Link href="/cancel-guide" className={`${btn} bg-lime text-black`}>See cancel links</Link><Link href="/app" className={`${btn} border border-zinc-800`}>Open dashboard</Link></div></>}
- </main></>)}
+ <Disclaimer/></main></>)}

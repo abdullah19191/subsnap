@@ -2,18 +2,39 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Zap,Lock,X} from "lucide-react";
-import {RATE,SYM} from "./data";
+import {RATE} from "./data";
+import {Cycle,todayISO,addDays,parseISO} from "./dates";
+import {FREE_ENTITLEMENTS} from "./entitlements";
+import {WAITLIST_MAILTO} from "./config";
 import {btn} from "./ui";
-export type Sub={id:string;n:string;e:string;c:string;p:number;d:number;unused?:boolean};
-const DEMO:Sub[]=[{id:"1",n:"Netflix",e:"",c:"Streaming",p:15.49,d:3},{id:"2",n:"Spotify",e:"",c:"Music",p:11.99,d:12},{id:"3",n:"ChatGPT Plus",e:"",c:"AI",p:20,d:20}];
+export type Sub={id:string;n:string;e:string;c:string;p:number;nextRenewalDate:string;billingCycle:Cycle;unused?:boolean};
+/** Accepts current data, legacy data (static day count `d`) or junk. Never throws, never drops valid subscriptions. */
+export function migrate(raw:unknown):Sub[]{
+ if(!Array.isArray(raw))return[];const t=todayISO();const out:Sub[]=[];
+ raw.forEach((r:any,i:number)=>{try{
+  if(!r||typeof r.n!=="string"||!Number.isFinite(+r.p))return;
+  const date=typeof r.nextRenewalDate==="string"&&parseISO(r.nextRenewalDate)?r.nextRenewalDate:addDays(t,Number.isFinite(+r.d)?Math.max(0,Math.round(+r.d)):30);
+  out.push({id:String(r.id||Date.now()+"-"+i),n:r.n.slice(0,80),e:typeof r.e==="string"?r.e:"",c:typeof r.c==="string"?r.c:"Other",p:+r.p,nextRenewalDate:date,billingCycle:r.billingCycle==="yearly"?"yearly":"monthly",unused:!!r.unused})}catch{}});
+ return out}
+const demo=():Sub[]=>{const t=todayISO();return[{id:"1",n:"Netflix",e:"",c:"Streaming",p:15.49,nextRenewalDate:addDays(t,3),billingCycle:"monthly"},{id:"2",n:"Spotify",e:"",c:"Music",p:11.99,nextRenewalDate:addDays(t,12),billingCycle:"monthly"},{id:"3",n:"ChatGPT Plus",e:"",c:"AI",p:20,nextRenewalDate:addDays(t,20),billingCycle:"monthly"}]};
 export function useStore(){
- const [subs,setSubs]=useState<Sub[]>([]);const [cur,setCur]=useState("USD");const [pro,setPro]=useState(false);
- useEffect(()=>{try{const s=localStorage.getItem("ss");setSubs(s?JSON.parse(s):DEMO);setCur(localStorage.getItem("ssc")||"USD");setPro(localStorage.getItem("ssp")==="1")}catch{setSubs(DEMO)}},[]);
+ const [subs,setSubs]=useState<Sub[]>([]);const [cur,setCur]=useState("USD");const [today,setToday]=useState(todayISO());
+ useEffect(()=>{
+  try{const raw=localStorage.getItem("ss");
+   if(raw===null)setSubs(demo());
+   else{const parsed=JSON.parse(raw);const m=migrate(parsed);setSubs(m);if(JSON.stringify(parsed)!==JSON.stringify(m))localStorage.setItem("ss",JSON.stringify(m))}
+   const c=localStorage.getItem("ssc");if(c&&RATE[c])setCur(c)}catch{setSubs(demo())}
+  const t=setInterval(()=>setToday(todayISO()),60000);return()=>clearInterval(t)},[]);
  const save=(x:Sub[])=>{setSubs(x);try{localStorage.setItem("ss",JSON.stringify(x))}catch{}};
  const chCur=(c:string)=>{setCur(c);try{localStorage.setItem("ssc",c)}catch{}};
- const fmt=(v:number)=>SYM[cur]+(v*RATE[cur]).toFixed(2);
- return {subs,save,cur,chCur,fmt,pro};
+ const fmt=(v:number)=>new Intl.NumberFormat("en-US",{style:"currency",currency:cur}).format(v*RATE[cur]);
+ return {subs,save,cur,chCur,fmt,pro:FREE_ENTITLEMENTS.pro,today};
 }
+export function Confirm({title,body,label,onYes,onNo}:{title:string;body:string;label:string;onYes:()=>void;onNo:()=>void}){return(
+ <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center" onClick={onNo} role="alertdialog" aria-modal="true" aria-label={title}>
+  <div className="w-full max-w-sm rounded-3xl border border-zinc-800 bg-zinc-900 p-6" onClick={e=>e.stopPropagation()}>
+   <h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-zinc-400">{body}</p>
+   <div className="mt-5 flex gap-3"><button onClick={onNo} className={`${btn} flex-1 border border-zinc-700`}>Cancel</button><button onClick={onYes} className={`${btn} flex-1 bg-rose-500 text-white`}>{label}</button></div></div></div>)}
 export function Paywall({onClose}:{onClose:()=>void}){return(
  <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 backdrop-blur-sm sm:items-center" onClick={onClose} role="dialog" aria-modal="true">
   <div className="relative w-full max-w-sm rounded-3xl border border-zinc-800 bg-zinc-900 p-6 text-center" onClick={e=>e.stopPropagation()}>
@@ -23,7 +44,7 @@ export function Paywall({onClose}:{onClose:()=>void}){return(
    <p className="mt-2 text-zinc-400">Free tracks 5 subscriptions. Pro (unlimited) is coming soon.</p>
    <p className="my-5 text-4xl font-semibold tabular-nums text-lime">$1<span className="text-base font-normal text-zinc-400">/month</span></p>
    <p className="text-sm text-zinc-500">Only $1/month. Less than a coffee.</p>
-   <a href="mailto:hello@subsnap.app?subject=SubSnap%20Pro%20waitlist" className={`${btn} mt-5 w-full bg-lime text-black hover:brightness-95`}>Join the Pro waitlist</a>
+   <a href={WAITLIST_MAILTO} className={`${btn} mt-5 w-full bg-lime text-black hover:brightness-95`}>Join the Pro waitlist</a>
    <button onClick={onClose} className="mt-3 text-sm text-zinc-500 hover:text-zinc-300">Not now</button>
   </div></div>)}
 export function Nav({cur,chCur}:{cur:string;chCur:(c:string)=>void}){return(

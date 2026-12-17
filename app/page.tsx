@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {ShieldCheck,Lock,Trash2,MousePointerClick,BarChart3,Scissors,ArrowRight} from "lucide-react";
-import {card,btn} from "@/lib/ui";
+import {card,btn,Disclaimer} from "@/lib/ui";
 import Demo from "@/lib/demo";
 const steps=[[MousePointerClick,"Tap what you pay for","Pick from popular services. No typing, no logins."],[BarChart3,"See where the money goes","Monthly and yearly totals, plus what you rarely use."],[Scissors,"Cancel what you do not use","Direct links and exact steps for each service."]] as const;
 const trust=[[ShieldCheck,"No bank access"],[Lock,"Data stays on your device"],[Trash2,"Delete everything in 1 click"]] as const;
@@ -24,4 +24,4 @@ export default function Home(){return(
  <section className={`${card} mt-12 p-6`}><h2 className="text-lg font-semibold">About SubSnap</h2>
   <p className="mt-2 text-zinc-400">Made by an indie maker. No bank access. No selling data. Your subscriptions stay on your device.</p>
   <Link href="/privacy" className="mt-3 inline-flex items-center gap-1 text-lime">Read the privacy policy <ArrowRight className="h-4 w-4"/></Link></section>
-</main>)}
+<Disclaimer/></main>)}

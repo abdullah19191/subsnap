@@ -1,3 +1,4 @@
+import {SUPPORT_EMAIL} from "@/lib/config";
 import {ShieldCheck} from "lucide-react";
 import {card} from "@/lib/ui";
 export const metadata={title:"Privacy Policy - SubSnap"};
@@ -11,5 +12,5 @@ export default function Privacy(){return(<main className="mx-auto max-w-3xl px-4
  <S t="Hosting and logs"><p>Our hosting provider may process technical data such as your IP address in server logs to deliver and secure the site. We do not use advertising trackers.</p></S>
  <S t="Your rights"><p>Under GDPR/UK GDPR and US state laws you can access, correct, export and delete your data. Delete everything in the browser with &quot;Delete All My Data&quot; on the dashboard. For anything held on our servers, email us.</p></S>
  <S t="Children"><p>SubSnap is not intended for children under 16.</p></S>
- <S t="Contact"><p><a className="text-lime" href="mailto:hello@subsnap.app">hello@subsnap.app</a></p></S>
+ <S t="Contact"><p><a className="text-lime" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p></S>
 </main>)}

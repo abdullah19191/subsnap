@@ -11,3 +11,4 @@ export function ServiceBadge({name,category,className=""}:{name:string;category:
  return <div aria-hidden="true" className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/5 text-sm font-semibold tracking-tight ${meta(category).c} ${className}`}>{mono}</div>}
 export const card="rounded-2xl border border-zinc-800 bg-zinc-900/60";
 export const btn="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-semibold transition active:scale-[.98]";
+export function Disclaimer(){return <p className="mx-auto mt-10 max-w-2xl px-4 text-center text-xs leading-relaxed text-zinc-500">SubSnap is not affiliated with, endorsed by, or sponsored by any of the companies or services listed. Names are used only to identify services.</p>}
